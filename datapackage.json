@@ -141,7 +141,7 @@
           {
             "name": "new_method",
             "type": "string",
-            "description": "yes where Eurostat marks a change of method, so the figure can't be compared with earlier years."
+            "description": "yes where Eurostat marks a change of method for the share of owners, so the figure can't be compared with earlier years."
           },
           {
             "name": "provisional_or_estimated",
@@ -160,7 +160,7 @@
     {
       "name": "owners-by-country",
       "title": "Only 47% of people in Germany live in a home they own. In Slovakia and Romania more than 90% do",
-      "description": "Share of people whose household owns the home they live in, 2025. Dark bars: owned outright. Light bars: still paying a mortgage. In Romania almost nobody has a mortgage; in the Netherlands most owners do.",
+      "description": "Share of people whose household owns the home they live in, 2025. Dark bars: owned outright. Light bars: still paying a mortgage. In Romania almost nobody has a mortgage; in the Netherlands most owners do. Switzerland, at 42% in 2024, has no figure for 2025 yet.",
       "resources": [
         "home-ownership"
       ],
