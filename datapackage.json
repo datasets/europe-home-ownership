@@ -1,0 +1,528 @@
+{
+  "name": "europe-home-ownership",
+  "title": "Home Ownership by Country in Europe",
+  "description": "Share of people who own the home they live in, with or without a mortgage, or rent it, in 35 European countries since 2003. In Germany fewer than half own; in Slovakia and Romania more than nine in ten do.",
+  "keywords": [
+    "home ownership europe",
+    "homeownership rate by country",
+    "housing tenure",
+    "renting vs owning",
+    "mortgage",
+    "germany home ownership",
+    "eurostat housing",
+    "eu-silc"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "DataHub's compilation and documentation only; Eurostat's figures remain under Eurostat's own reuse policy"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, EU statistics on income and living conditions, table ilc_lvho02",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho02/default/table?lang=en"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 600,
+    "gate": {
+      "minRows": 690,
+      "key": [
+        "country_code",
+        "year"
+      ],
+      "maxKeyLoss": 0,
+      "dateField": "year"
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/home-ownership.csv",
+      "name": "home-ownership",
+      "title": "Who owns the home they live in, by country and year",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country, or European Union for the average of today's 27 members.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code (EU for the average).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Year of the survey.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "owner_percent",
+            "type": "number",
+            "description": "Percent of people who live in a home their household owns, with or without a mortgage.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "owner_no_mortgage_percent",
+            "type": "number",
+            "description": "Percent of people who live in a home their household owns outright.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "owner_with_mortgage_percent",
+            "type": "number",
+            "description": "Percent of people who live in a home their household owns and is still paying a mortgage or home loan on.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "tenant_market_rent_percent",
+            "type": "number",
+            "description": "Percent of people who rent at market price.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "tenant_reduced_rent_or_free_percent",
+            "type": "number",
+            "description": "Percent of people who rent below market price or live rent free.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "owner_above_poverty_line_percent",
+            "type": "number",
+            "description": "Percent of people above the poverty line who live in a home their household owns. The line is 60% of the country's own median income.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "owner_below_poverty_line_percent",
+            "type": "number",
+            "description": "Percent of people below the poverty line who live in a home their household owns.",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "new_method",
+            "type": "string",
+            "description": "yes where Eurostat marks a change of method, so the figure can't be compared with earlier years."
+          },
+          {
+            "name": "provisional_or_estimated",
+            "type": "string",
+            "description": "yes where Eurostat marks the figure as provisional or estimated."
+          }
+        ],
+        "primaryKey": [
+          "country_code",
+          "year"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "owners-by-country",
+      "title": "Only 47% of people in Germany live in a home they own. In Slovakia and Romania more than 90% do",
+      "description": "Share of people whose household owns the home they live in, 2025. Dark bars: owned outright. Light bars: still paying a mortgage. In Romania almost nobody has a mortgage; in the Netherlands most owners do.",
+      "resources": [
+        "home-ownership"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 21
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.yr === datum.last"
+          },
+          {
+            "calculate": "toNumber(datum.owner_percent)",
+            "as": "own"
+          },
+          {
+            "calculate": "toNumber(datum.owner_no_mortgage_percent)",
+            "as": "Owned outright"
+          },
+          {
+            "calculate": "toNumber(datum.owner_with_mortgage_percent)",
+            "as": "With a mortgage"
+          },
+          {
+            "calculate": "datum.country === 'European Union' ? 'EU average' : datum.country",
+            "as": "place"
+          },
+          {
+            "calculate": "format(datum.own, '.0f') + '%'",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "place",
+            "type": "nominal",
+            "sort": {
+              "field": "own",
+              "op": "max",
+              "order": "descending"
+            },
+            "title": null,
+            "axis": {
+              "labelFontSize": 12,
+              "ticks": false,
+              "domain": false,
+              "labelPadding": 6
+            }
+          }
+        },
+        "layer": [
+          {
+            "transform": [
+              {
+                "fold": [
+                  "Owned outright",
+                  "With a mortgage"
+                ],
+                "as": [
+                  "kind",
+                  "v"
+                ]
+              }
+            ],
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "x": {
+                "field": "v",
+                "type": "quantitative",
+                "stack": "zero",
+                "title": "Share of people, %",
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ]
+                },
+                "axis": {
+                  "tickCount": 5
+                }
+              },
+              "color": {
+                "field": "kind",
+                "type": "nominal",
+                "title": null,
+                "legend": {
+                  "orient": "top",
+                  "labelFontSize": 13
+                },
+                "scale": {
+                  "domain": [
+                    "Owned outright",
+                    "With a mortgage"
+                  ],
+                  "range": [
+                    "#1f3a8a",
+                    "#93b4f5"
+                  ]
+                }
+              },
+              "order": {
+                "field": "kind",
+                "sort": "ascending"
+              },
+              "tooltip": [
+                {
+                  "field": "place",
+                  "title": "Country"
+                },
+                {
+                  "field": "kind",
+                  "title": "Home"
+                },
+                {
+                  "field": "v",
+                  "title": "Share, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "own",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "owners-by-income",
+      "title": "In Greece, two in three people below the poverty line own their home. In Finland one in four do",
+      "description": "Share of people whose household owns its home, 2025, above the poverty line (dark) and below it (light), for the EU and 11 countries, widest gap first. The poverty line is 60% of the country's own median income.",
+      "resources": [
+        "home-ownership"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 30
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.yr === datum.last"
+          },
+          {
+            "filter": {
+              "field": "country",
+              "oneOf": [
+                "Norway",
+                "Finland",
+                "Netherlands",
+                "Sweden",
+                "France",
+                "Germany",
+                "European Union",
+                "Spain",
+                "Italy",
+                "Poland",
+                "Romania",
+                "Greece"
+              ]
+            }
+          },
+          {
+            "calculate": "toNumber(datum.owner_above_poverty_line_percent)",
+            "as": "a"
+          },
+          {
+            "calculate": "toNumber(datum.owner_below_poverty_line_percent)",
+            "as": "b"
+          },
+          {
+            "calculate": "datum.a - datum.b",
+            "as": "gap"
+          },
+          {
+            "calculate": "datum.country === 'European Union' ? 'EU average' : datum.country",
+            "as": "place"
+          },
+          {
+            "calculate": "format(datum.a, '.0f') + '%'",
+            "as": "la"
+          },
+          {
+            "calculate": "format(datum.b, '.0f') + '%'",
+            "as": "lb"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "place",
+            "type": "nominal",
+            "sort": {
+              "field": "gap",
+              "op": "max",
+              "order": "descending"
+            },
+            "title": null,
+            "axis": {
+              "labelFontSize": 12,
+              "ticks": false,
+              "domain": false,
+              "labelPadding": 6
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "rule",
+              "strokeWidth": 3,
+              "color": "#cbd2dd"
+            },
+            "encoding": {
+              "x": {
+                "field": "b",
+                "type": "quantitative",
+                "title": "Share of people who own their home, %",
+                "scale": {
+                  "domain": [
+                    0,
+                    100
+                  ]
+                },
+                "axis": {
+                  "tickCount": 5
+                }
+              },
+              "x2": {
+                "field": "a"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 120,
+              "opacity": 1,
+              "color": "#7da2f0"
+            },
+            "encoding": {
+              "x": {
+                "field": "b",
+                "type": "quantitative"
+              },
+              "tooltip": [
+                {
+                  "field": "place",
+                  "title": "Country"
+                },
+                {
+                  "field": "b",
+                  "title": "Below the poverty line, %",
+                  "format": ".1f"
+                },
+                {
+                  "field": "a",
+                  "title": "Above it, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 120,
+              "opacity": 1,
+              "color": "#1f3a8a"
+            },
+            "encoding": {
+              "x": {
+                "field": "a",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dx": -10,
+              "fontSize": 12,
+              "color": "#4b5563"
+            },
+            "encoding": {
+              "x": {
+                "field": "b",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "lb"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 10,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "a",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "la"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

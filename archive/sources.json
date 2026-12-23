@@ -1,0 +1,13 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets)",
+  "files": [
+    {
+      "name": "ilc_lvho02.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_lvho02?format=JSON&lang=en&hhcomp=TOTAL&geo=EU27_2020&geo=BE&geo=BG&geo=CZ&geo=DK&geo=DE&geo=EE&geo=IE&geo=EL&geo=ES&geo=FR&geo=HR&geo=IT&geo=CY&geo=LV&geo=LT&geo=LU&geo=HU&geo=MT&geo=NL&geo=AT&geo=PL&geo=PT&geo=RO&geo=SI&geo=SK&geo=FI&geo=SE&geo=IS&geo=NO&geo=CH&geo=ME&geo=MK&geo=AL&geo=RS&geo=TR",
+      "bytes": 193309,
+      "updatedByEurostat": "2026-12-16T23:00:00+0100",
+      "sha256": "27f9a4f0642f0133b20bb7bfc5b1938076b79cf2924ad3ec080e0f2dbbeaf2ce"
+    }
+  ]
+}
